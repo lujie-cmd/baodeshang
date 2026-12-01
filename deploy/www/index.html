@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>报得上 · 央国企校招 AI 求职助手</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        background: #f7f7f5;
+        color: #1d1d1b;
+      }
+      main { max-width: 560px; padding: 32px 24px; text-align: center; }
+      h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: 0.02em; }
+      p { margin: 0 0 20px; color: #5c5b57; line-height: 1.7; }
+      .card {
+        background: #fff; border: 1px solid #e6e4df; border-radius: 14px;
+        padding: 20px; text-align: left; font-size: 14px; line-height: 1.9;
+      }
+      .row { display: flex; justify-content: space-between; gap: 12px; }
+      .row + .row { border-top: 1px dashed #eceae5; margin-top: 8px; padding-top: 8px; }
+      code { font-family: ui-monospace, Consolas, monospace; }
+      .ok { color: #1a7f4b; }
+      .bad { color: #b3261e; }
+      footer { margin-top: 24px; font-size: 12px; color: #8a8880; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>报得上</h1>
+      <p>央国企校招 AI 求职助手 · 部署链路占位页<br />正式前端将在 P5 阶段替换</p>
+
+      <div class="card">
+        <div class="row"><span>API 状态</span><span id="status">检查中…</span></div>
+        <div class="row"><span>线上版本</span><code id="commit">—</code></div>
+        <div class="row"><span>服务版本</span><code id="version">—</code></div>
+      </div>
+
+      <footer>数据来源：职点迷津公开页面 · 报名资格以原始公告为准</footer>
+    </main>
+
+    <script>
+      fetch("/api/health")
+        .then((r) => r.json())
+        .then((d) => {
+          document.getElementById("status").textContent = d.ok ? "正常" : "异常";
+          document.getElementById("status").className = d.ok ? "ok" : "bad";
+          document.getElementById("commit").textContent = (d.commit || "dev").slice(0, 12);
+          document.getElementById("version").textContent = d.version || "—";
+        })
+        .catch(() => {
+          const el = document.getElementById("status");
+          el.textContent = "不可达";
+          el.className = "bad";
+        });
+    </script>
+  </body>
+</html>
