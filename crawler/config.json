@@ -1,0 +1,7 @@
+{
+  "urlsFile": "data/urls.json",
+  "outFile": "data/raw_cards.jsonl",
+  "progressFile": "data/crawl_progress.json",
+  "delayMs": 2500,
+  "maxPerRun": 280
+}
