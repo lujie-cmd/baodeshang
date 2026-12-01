@@ -96,7 +96,7 @@ def test_no_fixed_deadline_and_no_degree():
     assert job["degree_text"] is None
     assert job["deadline_at"] is None
     assert job["deadline_text"] == "无固定截止日期"
-    assert job["major_list"] == ["法学, 纪检监察, 审计, 财务会计类"]
+    assert job["major_list"] == ["法学", "纪检监察", "审计", "财务会计类"]
     assert job["grad_year"] == 2027
 
 
