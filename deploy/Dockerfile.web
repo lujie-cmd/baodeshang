@@ -1,6 +1,7 @@
 FROM nginx:1.27-alpine
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY deploy/www /usr/share/nginx/html
+# 前端由 GitHub Actions 构建后同步；本地构建需先 npm run build
+COPY frontend/dist /usr/share/nginx/html
 
 EXPOSE 80
