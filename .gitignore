@@ -50,3 +50,6 @@ crawler/snapshots/raw/
 Thumbs.db
 .idea/
 .vscode/
+
+# 与 coding agent 的原始记录（本地保留，提交时单独脱敏）
+agent-logs/
