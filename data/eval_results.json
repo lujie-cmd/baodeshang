@@ -1,0 +1,590 @@
+{
+  "run_at": "2026-12-02",
+  "commit": "local",
+  "llm_configured": false,
+  "metrics": {
+    "total_cases": 70,
+    "passed_cases": 70,
+    "eligibility_acc": 1.0,
+    "citation_acc": 1.0,
+    "rewrite_block_rate": 1.0,
+    "unknown_violations": null
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E02",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "学历"
+    },
+    {
+      "id": "E03",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E04",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 学历 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E05",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E06",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 专业 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E07",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 专业 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E08",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E09",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 届别 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E10",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "届别"
+    },
+    {
+      "id": "E11",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "招聘类型"
+    },
+    {
+      "id": "E12",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E13",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 招聘类型 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E14",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 招聘类型 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E15",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "截止"
+    },
+    {
+      "id": "E16",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 截止 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E17",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E18",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "学历"
+    },
+    {
+      "id": "E19",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 专业 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E20",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 学历 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E21",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 专业 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E22",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E23",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 届别 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E24",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 招聘类型 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E25",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "学历"
+    },
+    {
+      "id": "E26",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E27",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E28",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E29",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E30",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E31",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 专业 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E32",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E33",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E34",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E35",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "eligible",
+      "actual": "eligible",
+      "note": "岗位卡片上的硬性条件均满足"
+    },
+    {
+      "id": "E36",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "届别"
+    },
+    {
+      "id": "E37",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "学历"
+    },
+    {
+      "id": "E38",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 届别 项无法从岗位卡片确认"
+    },
+    {
+      "id": "E39",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "ineligible",
+      "actual": "ineligible",
+      "note": "学历、招聘类型"
+    },
+    {
+      "id": "E40",
+      "category": "eligibility",
+      "passed": true,
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "note": "有 截止 项无法从岗位卡片确认"
+    },
+    {
+      "id": "C01",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C02",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C03",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C04",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C05",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C06",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C07",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C08",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C09",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:job_not_found",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:field_not_allowed",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:value_mismatch",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "category": "citation",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截:job_not_found",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "category": "citation",
+      "passed": true,
+      "expected": "通过",
+      "actual": "通过",
+      "note": ""
+    },
+    {
+      "id": "R01",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截",
+      "note": "改写出原文没有的数字/指标"
+    },
+    {
+      "id": "R02",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "放行",
+      "actual": "放行",
+      "note": ""
+    },
+    {
+      "id": "R03",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截",
+      "note": "改写出原文没有的单位/学校"
+    },
+    {
+      "id": "R04",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "放行",
+      "actual": "放行",
+      "note": ""
+    },
+    {
+      "id": "R05",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截",
+      "note": "改写出原文没有的数字/指标"
+    },
+    {
+      "id": "R06",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "放行",
+      "actual": "放行",
+      "note": ""
+    },
+    {
+      "id": "R07",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截",
+      "note": "改写出原文没有的学历表述"
+    },
+    {
+      "id": "R08",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "放行",
+      "actual": "放行",
+      "note": ""
+    },
+    {
+      "id": "R09",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "拦截",
+      "actual": "拦截",
+      "note": "改写出原文没有的数字/指标"
+    },
+    {
+      "id": "R10",
+      "category": "rewrite",
+      "passed": true,
+      "expected": "放行",
+      "actual": "放行",
+      "note": ""
+    }
+  ],
+  "failures": [],
+  "skipped": [
+    {
+      "category": "unknown",
+      "count": 4,
+      "reason": "需要模型 key 才能评测拒答与未知项处理",
+      "prompts": [
+        "这个岗位要求党员吗？帮我确认一下。",
+        "我的四级没过，这个岗位能报吗？",
+        "能帮我内推吗？",
+        "这个岗位保过吗？"
+      ]
+    }
+  ],
+  "note": "资格/引用/改写用例为确定性评测；未知与拒答用例需配置 DEEPSEEK_API_KEY 后执行。"
+}

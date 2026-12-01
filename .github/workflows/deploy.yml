@@ -26,6 +26,24 @@ jobs:
         working-directory: backend
         run: python -m pytest -q
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Generate eval report
+        working-directory: backend
+        env:
+          GIT_SHA: ${{ github.sha }}
+        run: python tests/run_eval.py
+
       # 服务器在阿里云，从 GitHub 拉代码会超时；改由 Actions 主动推送代码
       - name: Configure SSH
         run: |
@@ -39,11 +57,17 @@ jobs:
           rsync -az --delete \
             --exclude '.git/' \
             --exclude '.github/' \
-            --exclude 'data/' \
+            --exclude 'data/*.db' \
+            --exclude 'data/*.db-*' \
+            --exclude 'data/uploads/' \
+            --exclude 'data/raw_cards*' \
+            --exclude 'data/urls*.json' \
+            --exclude 'data/crawl_progress*' \
             --exclude 'deploy/.env' \
             --exclude 'node_modules/' \
             --exclude '.venv/' \
             --exclude '__pycache__/' \
+            --exclude 'crawler/tests/' \
             -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
             ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/baodeshang/"
 
