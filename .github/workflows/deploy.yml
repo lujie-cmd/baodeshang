@@ -38,6 +38,12 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      - name: Generate eval report
+        working-directory: backend
+        env:
+          GIT_SHA: ${{ github.sha }}
+        run: python tests/run_eval.py
+
       # 服务器在阿里云，从 GitHub 拉代码会超时；改由 Actions 主动推送代码
       - name: Configure SSH
         run: |

@@ -94,6 +94,11 @@ CREATE TABLE IF NOT EXISTS crawl_runs (
   note TEXT
 );
 
+CREATE TABLE IF NOT EXISTS meta (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+
 CREATE TABLE IF NOT EXISTS uploads (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
@@ -146,16 +151,21 @@ def init_db() -> None:
 
 
 def import_jobs(force: bool = False) -> int:
-    """把 data/jobs.jsonl 导入 jobs 表；已有数据时默认跳过。"""
+    """把 data/jobs.jsonl 导入 jobs 表；文件内容变化时自动重建。"""
     path: Path = config.JOBS_JSONL
     if not path.exists():
         return 0
+
+    import hashlib
+
+    digest = hashlib.sha1(path.read_bytes()).hexdigest()
+
     with session() as conn:
+        row = conn.execute("SELECT value FROM meta WHERE key = 'jobs_hash'").fetchone()
         count = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
-        if count and not force:
+        if row and row["value"] == digest and count and not force:
             return 0
-        if force:
-            conn.execute("DELETE FROM jobs")
+        conn.execute("DELETE FROM jobs")
         rows = []
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -174,6 +184,11 @@ def import_jobs(force: bool = False) -> int:
         conn.executemany(
             f"INSERT OR REPLACE INTO jobs ({','.join(JOB_COLUMNS)}) VALUES ({placeholders})",
             rows,
+        )
+        conn.execute(
+            "INSERT INTO meta (key, value) VALUES ('jobs_hash', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (digest,),
         )
         return len(rows)
 

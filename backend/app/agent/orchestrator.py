@@ -48,8 +48,9 @@ def profile_hints(message: str) -> dict:
             break
 
     majors = [name for name in major_catalog._catalog()["majors"] if name in message]
-    if majors:
-        best = max(majors, key=len)
+    aliases = [a for a in major_catalog.ALIASES if a in message]
+    if majors or aliases:
+        best = max(majors, key=len) if majors else major_catalog.ALIASES[max(aliases, key=len)]
         edu["major"] = best
         info = major_catalog.lookup(best) or {}
         if info.get("category"):
@@ -252,6 +253,8 @@ def prepare(conn: sqlite3.Connection, message: str, profile: dict) -> dict:
             context["scoring"][item["job"]["id"]] = item["scoring"]
         if not context["jobs"]:
             context["note"] = "当前岗位库里没有与你画像匹配的岗位，可以放宽城市或届别再试。"
+        elif "暂无可报岗位" in (result.get("note") or ""):
+            context["note"] = result["note"]
 
     elif intent == "rewrite":
         context["note"] = "简历改写请到「画像」页，选择岗位后生成建议；系统会拦截新增事实。"
@@ -317,20 +320,16 @@ def fallback_answer(context: dict, profile: dict) -> str:
         return "\n".join(lines)
 
     if intent in ("recommend", "deadline") and jobs:
-        title = "未来 7 天可报岗位" if intent == "deadline" else "根据你的画像，优先看这些"
-        lines = [f"**{title}**（共 {len(jobs)} 个）"]
-        for index, job in enumerate(jobs, 1):
-            verdict = context["verdicts"][job["id"]]
-            degree = job.get("degree_text") or "学历未写"
-            major = job.get("major_text") or "专业未写"
-            deadline = job.get("deadline_text") or "截止未写"
+        title = "未来 7 天可报的岗位" if intent == "deadline" else "根据你的画像，优先看下面这些"
+        lines = [f"**{title}**（共 {len(jobs)} 个，明细见下方卡片）"]
+        review = sum(1 for j in jobs if context["verdicts"][j["id"]]["verdict"] == "needs_review")
+        if review:
             lines.append(
-                f"{index}. **{job['title']}** · {job['company']}（{job.get('company_nature') or '性质未写'}）\n"
-                f"   - {job.get('city') or '地点未写'}｜{degree}｜{major}\n"
-                f"   - {deadline}｜判定：{verdict['verdict_label']}"
+                f"其中 {review} 个是「待确认」——通常是岗位卡片没写届别或专业，"
+                "点进详情可以看到逐条依据，也可以直接核对原公告。"
             )
-            if verdict["unknowns"]:
-                lines.append(f"   - 待确认：{'、'.join(verdict['unknowns'])}")
+        if note:
+            lines.append(note)
         lines.append(f"\n{CAVEAT_LINE}")
         return "\n".join(lines)
 

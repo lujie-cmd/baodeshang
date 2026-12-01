@@ -4,6 +4,20 @@ import { api, streamChat } from "../api";
 import { CitationChips, DeadlineBadge, VerdictBadge } from "../components";
 import type { ChatJob, ChatMessage, Profile } from "../types";
 
+function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={i}>{part.slice(2, -2)}</strong>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
 const STARTERS = [
   "我是 2027 届数据科学本科，CET-4，想回成都，能报什么？",
   "这周有哪些要截止的央国企岗位？",
@@ -106,7 +120,7 @@ export default function ChatPage() {
             <div className="avatar">{m.role === "user" ? "你" : "报"}</div>
             <div className="bubble">
               <div className="content">
-                {m.content || (m.pending ? <span className="spinner" /> : "")}
+                {m.content ? <RichText text={m.content} /> : m.pending ? <span className="spinner" /> : ""}
               </div>
               {m.notice && <div className="notice small" style={{ marginTop: 8 }}>{m.notice}</div>}
               {!!m.jobs?.length && (

@@ -76,13 +76,20 @@ export default function EvalPage() {
       {report && report.status !== "not_run" && (
         <>
           <div className="grid three">
-            {Object.entries(report.metrics || {}).map(([key, value]) => (
-              <div className="metric" key={key}>
-                <div className="n">{typeof value === "number" ? value : String(value)}</div>
-                <div className="l">{LABELS[key] || key}</div>
-              </div>
-            ))}
+            {Object.entries(report.metrics || {})
+              .filter(([, value]) => value !== null && value !== undefined)
+              .map(([key, value]) => (
+                <div className="metric" key={key}>
+                  <div className="n">{typeof value === "number" ? value : String(value)}</div>
+                  <div className="l">{LABELS[key] || key}</div>
+                </div>
+              ))}
           </div>
+          {report.metrics?.unknown_violations === null && (
+            <div className="notice small" style={{ marginTop: 10 }}>
+              「未知与拒答」用例需要模型 key 才能评测，当前标记为待运行（不计入分母）。
+            </div>
+          )}
 
           <div className="card" style={{ marginTop: 14 }}>
             <div className="spread">

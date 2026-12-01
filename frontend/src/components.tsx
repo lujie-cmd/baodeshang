@@ -109,20 +109,23 @@ export function EligibilityTable({ data }: { data: Eligibility }) {
 export function CitationChips({ items }: { items: Citation[] }) {
   if (!items?.length) return null;
   return (
-    <div className="citations">
-      {items.map((c, i) => (
-        <a
-          key={`${c.job_id}-${c.field}-${i}`}
-          className="cite"
-          href={c.source_url || "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={`${c.field_label || c.field}：${c.value}`}
-        >
-          {c.field_label || c.field} · {String(c.value).slice(0, 18)}
-        </a>
-      ))}
-    </div>
+    <details className="citations-box">
+      <summary className="cite-summary">依据 {items.length} 条 · 点击展开</summary>
+      <div className="citations">
+        {items.map((c, i) => (
+          <a
+            key={`${c.job_id}-${c.field}-${i}`}
+            className="cite"
+            href={c.source_url || "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${c.field_label || c.field}：${c.value}`}
+          >
+            {c.field_label || c.field} · {String(c.value).slice(0, 18)}
+          </a>
+        ))}
+      </div>
+    </details>
   );
 }
 

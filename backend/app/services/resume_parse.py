@@ -202,7 +202,12 @@ def to_profile(extract: dict) -> dict:
             "major": major_name,
             "major_category": info.get("category"),
             "graduation_year": edu.get("graduation_year"),
-            "status": edu.get("status"),
+            "status": edu.get("status")
+            or (
+                "在读"
+                if (edu.get("graduation_year") or 0) >= date.today().year
+                else None
+            ),
         },
         "politics": extract.get("politics"),
         "language": extract.get("language") or {},
