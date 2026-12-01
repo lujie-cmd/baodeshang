@@ -10,6 +10,12 @@ services:
     environment:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       GIT_SHA: ${GIT_SHA:-dev}
+      # 镜像内 app 包位于 /app/app，REPO_DIR 会算成 /；显式指向挂载卷
+      DATA_DIR: /app/data
+      DB_PATH: /app/data/app.db
+      UPLOAD_DIR: /app/data/uploads
+      JOBS_JSONL: /app/data/jobs.jsonl
+      EVAL_RESULT: /app/data/eval_results.json
     volumes:
       - ../data:/app/data
     expose:
