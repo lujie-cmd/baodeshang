@@ -132,23 +132,34 @@ def parse_card(card: dict, meta: dict) -> dict | None:
     grad_year = None
     position_type = None
     majors: list[str] = []
-    for raw in reqs:
-        t = raw.strip()
-        if DEGREE_RE.match(t):
-            degree_text = t
-            degree_level = DEGREE_LEVEL[DEGREE_RE.match(t).group(1)]
-        elif DEGREE_ANY_RE.match(t):
-            degree_text = t
-        elif GRAD_YEAR_RE.match(t):
-            g = int(GRAD_YEAR_RE.match(t).group(1))
+
+    def classify(part: str) -> None:
+        nonlocal degree_text, degree_level, grad_year, position_type
+        part = part.strip()
+        if not part:
+            return
+        if DEGREE_RE.match(part):
+            level = DEGREE_LEVEL[DEGREE_RE.match(part).group(1)]
+            # 组合型要求（如「本科；硕士」）取较低门槛
+            if degree_level is None or level < degree_level:
+                degree_level = level
+                degree_text = part
+        elif DEGREE_ANY_RE.match(part):
+            degree_text = part
+        elif GRAD_YEAR_RE.match(part):
+            g = int(GRAD_YEAR_RE.match(part).group(1))
             grad_year = g + 2000 if g < 100 else g
-        elif TYPE_RE.match(t):
-            position_type = t
-        elif t:
-            for part in re.split(r"[,，;；、/]", t):
-                part = part.strip()
-                if part:
-                    majors.append(part)
+        elif TYPE_RE.match(part):
+            position_type = part
+        else:
+            majors.append(part)
+
+    for raw in reqs:
+        if DEGREE_RE.match(raw.strip()) or DEGREE_ANY_RE.match(raw.strip()):
+            classify(raw.strip())
+            continue
+        for part in re.split(r"[,，;；、/]", raw):
+            classify(part)
 
     skip = set(reqs) | {title}
     rest = [ln for ln in lines if ln not in skip]
