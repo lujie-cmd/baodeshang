@@ -328,8 +328,6 @@ def fallback_answer(context: dict, profile: dict) -> str:
                 f"其中 {review} 个是「待确认」——通常是岗位卡片没写届别或专业，"
                 "点进详情可以看到逐条依据，也可以直接核对原公告。"
             )
-        if note:
-            lines.append(note)
         lines.append(f"\n{CAVEAT_LINE}")
         return "\n".join(lines)
 

@@ -31,6 +31,14 @@ data/urls*.json
 data/raw_cards*.jsonl
 data/crawl_progress*.json
 data/_inspect*.txt
+data/chat_*.txt
+data/chat_parsed.json
+data/test_resume.txt
+data/shot-*.png
+data/elig_test.json
+
+# 本地交付报告，不推送
+完成报告*.md
 
 # ---- Crawler snapshots ----
 # 全量快照不入库；只提交 sample/ 下抽样的原始页面

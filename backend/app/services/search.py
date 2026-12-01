@@ -135,7 +135,7 @@ def recommend(
         for c in top
         for p in prefs
     ):
-        note += f"；当前库中 {'、'.join(prefs)} 暂无可报岗位，已按匹配度推荐其他城市"
+        note += f"；当前库中 {'、'.join(prefs)} 暂无匹配你画像的可报岗位，已按匹配度推荐其他城市"
     return {
         "items": top,
         "total_candidates": len(candidates),
