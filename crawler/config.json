@@ -1,7 +1,7 @@
 {
-  "urlsFile": "data/urls.json",
-  "outFile": "data/raw_cards.jsonl",
-  "progressFile": "data/crawl_progress.json",
-  "delayMs": 2500,
-  "maxPerRun": 280
+  "urlsFile": "data/urls_extra.json",
+  "outFile": "data/raw_cards_extra.jsonl",
+  "progressFile": "data/crawl_progress_extra.json",
+  "delayMs": 2200,
+  "maxPerRun": 420
 }

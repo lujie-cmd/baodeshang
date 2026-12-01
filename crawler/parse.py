@@ -17,7 +17,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw_cards.jsonl"
+RAW_FILES = [
+    ROOT / "data" / "raw_cards.jsonl",
+    ROOT / "data" / "raw_cards_extra.jsonl",
+]
 OUT_JSONL = ROOT / "data" / "jobs.jsonl"
 OUT_CSV = ROOT / "data" / "jobs.csv"
 OUT_MANIFEST = ROOT / "data" / "crawl_manifest.json"
@@ -100,10 +103,14 @@ def normalize_city(place: str | None) -> str | None:
     """地点行可能是省、城市或完整地址；统一成城市名，省级则返回 None。"""
     if not place:
         return None
-    m = re.search(r"([一-龥]{2,8}市)", place)
+    if any(k in place for k in ("全部地区", "不限", "多个城市", "全国")):
+        return None
+    # 去掉省级前缀，再取第一个“X市”
+    stripped = re.sub(r"^[^省市]*?(省|自治区|特别行政区)", "", place)
+    m = re.search(r"([一-龥]{2,8}市)", stripped)
     if m:
         return m.group(1)
-    first = re.split(r"[、,，/·]", place)[0].strip()
+    first = re.split(r"[、,，/·]", stripped)[0].strip()
     if first.endswith(("省", "自治区", "特别行政区")):
         return None
     return first or None
@@ -138,7 +145,10 @@ def parse_card(card: dict, meta: dict) -> dict | None:
         elif TYPE_RE.match(t):
             position_type = t
         elif t:
-            majors.append(t)
+            for part in re.split(r"[,，;；、/]", t):
+                part = part.strip()
+                if part:
+                    majors.append(part)
 
     skip = set(reqs) | {title}
     rest = [ln for ln in lines if ln not in skip]
@@ -234,8 +244,9 @@ def parse_card(card: dict, meta: dict) -> dict | None:
 
 
 def main() -> None:
-    if not RAW.exists():
-        raise SystemExit(f"missing {RAW}; run collect.mjs first")
+    files = [p for p in RAW_FILES if p.exists()]
+    if not files:
+        raise SystemExit("missing raw_cards.jsonl; run collect.mjs first")
 
     jobs: dict[str, dict] = {}
     requests = 0
@@ -243,30 +254,31 @@ def main() -> None:
     failed = 0
     fetched_times: list[str] = []
 
-    with RAW.open(encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            rec = json.loads(line)
-            requests += 1
-            fetched_times.append(rec["fetched_at"])
-            if rec.get("error"):
-                failed += 1
-                continue
-            ok += 1
-            for card in rec.get("cards") or []:
-                job = parse_card(card, rec)
-                if not job:
+    for raw_file in files:
+        with raw_file.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
                     continue
-                if job["id"] in jobs:
-                    old = jobs[job["id"]]
-                    for key, value in job.items():
-                        if old.get(key) in (None, "", []) and value not in (None, "", []):
-                            old[key] = value
-                    old["last_seen_at"] = max(old["last_seen_at"], job["last_seen_at"])
-                else:
-                    jobs[job["id"]] = job
+                rec = json.loads(line)
+                requests += 1
+                fetched_times.append(rec["fetched_at"])
+                if rec.get("error"):
+                    failed += 1
+                    continue
+                ok += 1
+                for card in rec.get("cards") or []:
+                    job = parse_card(card, rec)
+                    if not job:
+                        continue
+                    if job["id"] in jobs:
+                        old = jobs[job["id"]]
+                        for key, value in job.items():
+                            if old.get(key) in (None, "", []) and value not in (None, "", []):
+                                old[key] = value
+                        old["last_seen_at"] = max(old["last_seen_at"], job["last_seen_at"])
+                    else:
+                        jobs[job["id"]] = job
 
     rows = sorted(jobs.values(), key=lambda j: (j["published_at"] or "", j["id"]), reverse=True)
 

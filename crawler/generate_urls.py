@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -29,15 +30,17 @@ KEYWORDS = [
 
 TYPES = ["校招", "实习"]
 SORTS = [("latest", "desc"), ("deadline", "asc")]
+# 第二轮：换排序字段，首屏 20 条与第一轮几乎不重叠
+SORTS_EXTRA = [("company", "asc"), ("title", "asc"), ("degree", "asc")]
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build() -> list[dict]:
+def build(sorts: list[tuple[str, str]]) -> list[dict]:
     items: list[dict] = []
     for position_type in TYPES:
         for keyword in KEYWORDS:
-            for sort, direction in SORTS:
+            for sort, direction in sorts:
                 params = urlencode(
                     {
                         "companyNature": "央国企",
@@ -61,8 +64,10 @@ def build() -> list[dict]:
 
 
 def main() -> None:
-    urls = build()
-    out = ROOT / "data" / "urls.json"
+    extra = "--extra" in sys.argv
+    urls = build(SORTS_EXTRA if extra else SORTS)
+    name = "urls_extra.json" if extra else "urls.json"
+    out = ROOT / "data" / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(urls, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {len(urls)} urls -> {out}")
