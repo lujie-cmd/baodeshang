@@ -26,21 +26,32 @@ jobs:
         working-directory: backend
         run: python -m pytest -q
 
-      - name: Deploy to server
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          command_timeout: 10m
-          script: |
-            set -e
-            cd /opt/baodeshang
-            git fetch --all --prune
-            git reset --hard origin/main
-            cd deploy
-            GIT_SHA=${{ github.sha }} docker compose up -d --build
-            docker image prune -f
+      # 服务器在阿里云，从 GitHub 拉代码会超时；改由 Actions 主动推送代码
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync code to server
+        run: |
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'data/' \
+            --exclude 'deploy/.env' \
+            --exclude 'node_modules/' \
+            --exclude '.venv/' \
+            --exclude '__pycache__/' \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/baodeshang/"
+
+      - name: Rebuild and restart
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "set -e; cd /opt/baodeshang/deploy; GIT_SHA=${{ github.sha }} docker compose up -d --build; docker image prune -f"
 
       - name: Health check
         run: |
