@@ -21,12 +21,15 @@ export function DeadlineBadge({ days }: { days?: number | null }) {
 
 export function JobCard({ job, verdict }: { job: Job; verdict?: { verdict?: string; label?: string } }) {
   return (
-    <article className="job-card">
+    <Link to={`/jobs/${job.id}`} className="job-card job-card-link">
       <div className="spread">
-        <h3 className="job-title">
-          <Link to={`/jobs/${job.id}`}>{job.title}</Link>
-        </h3>
-        {verdict?.verdict ? <VerdictBadge verdict={verdict.verdict} label={verdict.label} /> : null}
+        <h3 className="job-title">{job.title}</h3>
+        <div className="row">
+          {verdict?.verdict ? (
+            <VerdictBadge verdict={verdict.verdict} label={verdict.label} />
+          ) : null}
+          <span className="job-open">查看岗位 →</span>
+        </div>
       </div>
       <div className="job-meta">
         {job.company}
@@ -44,7 +47,7 @@ export function JobCard({ job, verdict }: { job: Job; verdict?: { verdict?: stri
         )}
         <span className="chip">{job.deadline_text || "截止未写"}</span>
       </div>
-    </article>
+    </Link>
   );
 }
 

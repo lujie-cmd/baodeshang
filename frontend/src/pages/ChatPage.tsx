@@ -177,16 +177,19 @@ export default function ChatPage() {
               {!!m.jobs?.length && (
                 <div className="job-list" style={{ marginTop: 12 }}>
                   {m.jobs.map((job: ChatJob) => (
-                    <div className="job-card" key={job.id}>
+                    <Link
+                      to={`/jobs/${job.id}`}
+                      className="job-card job-card-link"
+                      key={job.id}
+                    >
                       <div className="spread">
-                        <h3 className="job-title">
-                          <Link to={`/jobs/${job.id}`}>{job.title}</Link>
-                        </h3>
+                        <h3 className="job-title">{job.title}</h3>
                         <div className="row">
                           {typeof job.score === "number" && (
                             <span className="badge gray">匹配 {job.score}</span>
                           )}
                           <VerdictBadge verdict={job.verdict} label={job.verdict_label} />
+                          <span className="job-open">查看岗位 →</span>
                         </div>
                       </div>
                       <div className="job-meta">
@@ -202,7 +205,7 @@ export default function ChatPage() {
                           <span className="chip">待确认：{job.unknowns.join("、")}</span>
                         )}
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}
