@@ -23,7 +23,19 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export type ChatHandlers = {
-  onMeta?: (data: { intent: string; jobs: ChatJob[]; llm: boolean; notice?: string }) => void;
+  onMeta?: (data: {
+    intent: string;
+    jobs: ChatJob[];
+    llm: boolean;
+    notice?: string;
+    freshness?: {
+      category: string;
+      label: string;
+      note: string;
+      campus: boolean | null;
+      graduation_year?: number | null;
+    };
+  }) => void;
   onDelta?: (text: string) => void;
   onCitations?: (items: Citation[]) => void;
   onDone?: (data: { intent: string; jobs: ChatJob[] }) => void;

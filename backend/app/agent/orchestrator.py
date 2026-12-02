@@ -216,7 +216,16 @@ def build_citations(jobs: list[dict], verdicts: dict[str, dict]) -> list[dict]:
 
 def prepare(conn: sqlite3.Connection, message: str, profile: dict) -> dict:
     intent = route(message)
-    context: dict = {"intent": intent, "jobs": [], "verdicts": {}, "scoring": {}, "note": None}
+    fresh = eligibility.freshness(profile)
+    context: dict = {
+        "intent": intent,
+        "jobs": [],
+        "verdicts": {},
+        "scoring": {},
+        "note": None,
+        "freshness": fresh,
+        "fresh_note": fresh["note"] if fresh["category"] in ("往届", "择业期") else None,
+    }
 
     if intent == "eligibility":
         found = find_jobs(conn, message, limit=1)
@@ -251,9 +260,6 @@ def prepare(conn: sqlite3.Connection, message: str, profile: dict) -> dict:
             context["jobs"].append(item["job"])
             context["verdicts"][item["job"]["id"]] = item["eligibility"]
             context["scoring"][item["job"]["id"]] = item["scoring"]
-        fresh = result.get("freshness") or {}
-        if fresh.get("category") in ("往届", "择业期"):
-            context["note"] = fresh.get("note")
         if not context["jobs"]:
             context["note"] = "当前岗位库里没有与你画像匹配的岗位，可以放宽城市或届别再试。"
         elif "暂无可报岗位" in (result.get("note") or ""):
@@ -266,8 +272,12 @@ def prepare(conn: sqlite3.Connection, message: str, profile: dict) -> dict:
 
 
 def facts_payload(context: dict, profile: dict) -> str:
+    fresh = context.get("freshness") or {}
     payload = {
         "用户画像": _profile_summary(profile),
+        "应届身份": (
+            f"{fresh.get('label')}（{fresh.get('note')}）" if fresh.get("label") else None
+        ),
         "岗位事实": [
             _job_facts(job, context["verdicts"].get(job["id"]))
             for job in context["jobs"]
@@ -311,6 +321,9 @@ def fallback_answer(context: dict, profile: dict) -> str:
         job = jobs[0]
         verdict = context["verdicts"][job["id"]]
         lines = [f"**{job['title']}**（{job['company']}）：{verdict['verdict_label']}"]
+        fresh = context.get("freshness") or {}
+        if fresh.get("category") == "往届":
+            lines.append(f"注意：{fresh['note']}")
         for rule in verdict["rules"]:
             mark = {"pass": "✓", "fail": "✗", "unknown": "?"}[rule["result"]]
             requirement = rule.get("requirement") or "—"
@@ -325,6 +338,9 @@ def fallback_answer(context: dict, profile: dict) -> str:
     if intent in ("recommend", "deadline") and jobs:
         title = "未来 7 天可报的岗位" if intent == "deadline" else "根据你的画像，优先看下面这些"
         lines = [f"**{title}**（共 {len(jobs)} 个，明细见下方卡片）"]
+        fresh = context.get("freshness") or {}
+        if fresh.get("category") in ("往届", "择业期"):
+            lines.append(f"**应届身份：{fresh['label']}**。{fresh['note']}")
         review = sum(1 for j in jobs if context["verdicts"][j["id"]]["verdict"] == "needs_review")
         if review:
             lines.append(

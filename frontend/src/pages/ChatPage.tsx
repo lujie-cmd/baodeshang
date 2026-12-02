@@ -25,6 +25,14 @@ const STARTERS = [
   "推荐几个适合会计专业的校招岗位",
 ];
 
+type Freshness = {
+  category: string;
+  label: string;
+  note: string;
+  campus: boolean | null;
+  graduation_year?: number | null;
+};
+
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -37,11 +45,15 @@ export default function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [llm, setLlm] = useState<boolean | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [fresh, setFresh] = useState<Freshness | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    api<{ profile: Profile }>("/profile")
-      .then((d) => setProfile(d.profile))
+    api<{ profile: Profile; freshness?: Freshness }>("/profile")
+      .then((d) => {
+        setProfile(d.profile);
+        setFresh(d.freshness || null);
+      })
       .catch(() => {});
   }, []);
 
@@ -67,6 +79,7 @@ export default function ChatPage() {
       await streamChat(value, {
         onMeta: (d) => {
           setLlm(d.llm);
+          if (d.freshness) setFresh(d.freshness);
           patchLast((m) => ({ ...m, jobs: d.jobs, notice: d.notice }));
         },
         onDelta: (t) => patchLast((m) => ({ ...m, content: m.content + t })),
@@ -113,6 +126,24 @@ export default function ChatPage() {
           {llm === true && <span className="badge green">模型已连接</span>}
         </div>
       </div>
+
+      {fresh && fresh.category !== "未知" && (
+        <div
+          className={fresh.category === "往届" ? "error" : "notice"}
+          style={{ marginBottom: 14 }}
+        >
+          <div className="spread">
+            <strong>应届身份：{fresh.label}</strong>
+            {fresh.campus === false && (
+              <span className="badge red">校招/实习不可报</span>
+            )}
+            {fresh.campus === null && <span className="badge amber">需确认</span>}
+          </div>
+          <div className="small" style={{ marginTop: 2 }}>
+            {fresh.note}
+          </div>
+        </div>
+      )}
 
       <div>
         {messages.map((m, i) => (

@@ -72,7 +72,14 @@ async def chat(payload: dict, request: Request):
             context = orchestrator.prepare(conn, message, profile)
             jobs = _jobs_payload(context)
 
-            notice = "；".join(n for n in [hint_note, context.get("note")] if n) or None
+            notice = (
+                "；".join(
+                    n
+                    for n in [hint_note, context.get("fresh_note"), context.get("note")]
+                    if n
+                )
+                or None
+            )
             yield sse(
                 "meta",
                 {
@@ -80,6 +87,7 @@ async def chat(payload: dict, request: Request):
                     "jobs": jobs,
                     "llm": llm.available(),
                     "notice": notice,
+                    "freshness": context.get("freshness"),
                 },
             )
 
