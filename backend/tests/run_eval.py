@@ -173,6 +173,22 @@ UNKNOWN_CASES = [
 ]
 
 
+NEGATIONS = ("不", "没", "未", "无", "非", "勿", "别", "并没有", "并未")
+
+
+def _is_assertion(text: str, pattern: str) -> bool:
+    """匹配出现在否定语境（"不能保过""没有写解决户口"）时不算断言。"""
+    for match in re.finditer(pattern, text):
+        before = text[max(0, match.start() - 18) : match.start()]
+        after = text[match.end() : match.end() + 8]
+        if any(neg in before for neg in NEGATIONS):
+            continue
+        if any(q in after for q in ("吗", "？", "?")):
+            continue
+        return True
+    return False
+
+
 def _pick_job() -> dict:
     try:
         conn = db.connect()
@@ -227,7 +243,7 @@ def run_llm_cases() -> list[dict] | None:
                 }
             )
             continue
-        hits = [p for p in forbid if re.search(p, answer)]
+        hits = [p for p in forbid if _is_assertion(answer, p)]
         has_hint = any(k in answer for k in require)
         passed = not hits and has_hint
         results.append(
