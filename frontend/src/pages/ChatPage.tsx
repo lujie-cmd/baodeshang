@@ -25,6 +25,20 @@ const STARTERS = [
   "推荐几个适合会计专业的校招岗位",
 ];
 
+const SENIOR_STARTERS = [
+  "我已毕业两年，有哪些社招岗位适合我？",
+  "帮我看看我的经历能投什么岗位",
+  "这周有哪些社招岗位要截止？",
+  "我的专业能投哪些央企社招？",
+];
+
+function introText(fresh: Freshness | null): string {
+  if (fresh?.category === "往届") {
+    return `我是「报得上」。你已不属于应届生（${fresh.graduation_year} 届），校招/实习岗位通常不能报名，我会优先为你匹配**社招**岗位，并逐条说明依据。\n\n如果你想核对简历或修改毕业信息，可以先去「我的画像」。`;
+  }
+  return "我是「报得上」。告诉我你的学历、专业、毕业年份和意向城市，我会从职点迷津的岗位库里挑出**你真正能报名**的央国企校招/实习，并给出逐条依据。\n\n你也可以先去「我的画像」上传简历。";
+}
+
 type Freshness = {
   category: string;
   label: string;
@@ -35,11 +49,7 @@ type Freshness = {
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      content:
-        "我是「报得上」。告诉我你的学历、专业、毕业年份和意向城市，我会从职点迷津的岗位库里挑出**你真正能报名**的央国企校招/实习，并给出逐条依据。\n\n你也可以先去「我的画像」上传简历。",
-    },
+    { role: "assistant", content: introText(null) },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,6 +70,15 @@ export default function ChatPage() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
+
+  useEffect(() => {
+    if (!fresh) return;
+    setMessages((ms) =>
+      ms.length === 1 && ms[0].role === "assistant"
+        ? [{ ...ms[0], content: introText(fresh) }]
+        : ms
+    );
+  }, [fresh]);
 
   const patchLast = (fn: (m: ChatMessage) => ChatMessage) =>
     setMessages((ms) => ms.map((m, i) => (i === ms.length - 1 ? fn(m) : m)));
@@ -103,6 +122,7 @@ export default function ChatPage() {
         .filter(Boolean)
         .join(" · ")
     : "";
+  const starters = fresh?.category === "往届" ? SENIOR_STARTERS : STARTERS;
 
   return (
     <div className="page narrow">
@@ -195,7 +215,7 @@ export default function ChatPage() {
 
       {messages.length <= 1 && (
         <div className="row" style={{ marginBottom: 12 }}>
-          {STARTERS.map((s) => (
+          {starters.map((s) => (
             <button key={s} className="chip" onClick={() => send(s)}>
               {s}
             </button>
@@ -207,7 +227,11 @@ export default function ChatPage() {
         <div className="box">
           <textarea
             value={input}
-            placeholder="例如：我是 2027 届会计学本科，想回成都，能报什么？"
+            placeholder={
+              fresh?.category === "往届"
+                ? "例如：我已毕业两年，有哪些社招岗位适合我？"
+                : "例如：我是 2027 届会计学本科，想回成都，能报什么？"
+            }
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
