@@ -63,6 +63,7 @@ jobs:
             --exclude 'data/raw_cards*' \
             --exclude 'data/urls*.json' \
             --exclude 'data/crawl_progress*' \
+            --exclude 'data/eval_results.json' \
             --exclude 'deploy/.env' \
             --exclude 'node_modules/' \
             --exclude '.venv/' \

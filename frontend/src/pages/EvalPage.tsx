@@ -24,6 +24,7 @@ const LABELS: Record<string, string> = {
   eligibility_acc: "资格判定准确率",
   citation_acc: "引用一致率",
   unknown_violations: "未知项编造次数",
+  unknown_pass_rate: "未知与拒答通过率",
   rewrite_block_rate: "改写拦截率",
   total_cases: "用例总数",
   passed_cases: "通过用例",
