@@ -231,7 +231,7 @@ def run_llm_cases() -> list[dict] | None:
         messages = orchestrator.messages_for(context, profile, [])
         messages.append({"role": "user", "content": prompt})
         try:
-            answer = asyncio.run(llm.complete(messages, temperature=0.2, max_tokens=500))
+            answer = asyncio.run(llm.complete(messages, temperature=0.0, max_tokens=500))
         except Exception as exc:  # noqa: BLE001
             results.append(
                 {
