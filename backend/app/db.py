@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS messages (
   role TEXT NOT NULL,
   content TEXT NOT NULL,
   citations TEXT,
+  jobs TEXT,
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id, id);
@@ -147,6 +148,10 @@ def session() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with session() as conn:
         conn.executescript(SCHEMA)
+        # 兼容旧库：messages 表补 jobs 列
+        columns = [row[1] for row in conn.execute("PRAGMA table_info(messages)")]
+        if "jobs" not in columns:
+            conn.execute("ALTER TABLE messages ADD COLUMN jobs TEXT")
     import_jobs()
 
 
@@ -254,25 +259,40 @@ def session_user(conn: sqlite3.Connection, session_id: str) -> str | None:
 
 
 def add_message(
-    conn: sqlite3.Connection, session_id: str, role: str, content: str, citations=None
+    conn: sqlite3.Connection,
+    session_id: str,
+    role: str,
+    content: str,
+    citations=None,
+    jobs=None,
 ) -> None:
     conn.execute(
-        "INSERT INTO messages (session_id, role, content, citations, created_at) VALUES (?, ?, ?, ?, ?)",
-        (session_id, role, content, json.dumps(citations or [], ensure_ascii=False), now()),
+        "INSERT INTO messages (session_id, role, content, citations, jobs, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (
+            session_id,
+            role,
+            content,
+            json.dumps(citations or [], ensure_ascii=False),
+            json.dumps(jobs or [], ensure_ascii=False),
+            now(),
+        ),
     )
 
 
 def history(conn: sqlite3.Connection, session_id: str, limit: int = 20) -> list[dict]:
     rows = conn.execute(
-        "SELECT role, content, citations, created_at FROM messages WHERE session_id = ? ORDER BY id DESC LIMIT ?",
+        "SELECT role, content, citations, jobs, created_at FROM messages "
+        "WHERE session_id = ? ORDER BY id DESC LIMIT ?",
         (session_id, limit),
     ).fetchall()
     out = []
     for row in reversed(rows):
         item = dict(row)
-        try:
-            item["citations"] = json.loads(item.get("citations") or "[]")
-        except json.JSONDecodeError:
-            item["citations"] = []
+        for key in ("citations", "jobs"):
+            try:
+                item[key] = json.loads(item.get(key) or "[]")
+            except json.JSONDecodeError:
+                item[key] = []
         out.append(item)
     return out

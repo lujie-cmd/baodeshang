@@ -114,7 +114,7 @@ async def chat(payload: dict, request: Request):
 
             citations = orchestrator.citations_for(context)
             db.add_message(conn, session_id, "user", message)
-            db.add_message(conn, session_id, "assistant", answer, citations)
+            db.add_message(conn, session_id, "assistant", answer, citations, jobs)
             conn.commit()
 
             yield sse("citations", {"items": citations})
@@ -135,10 +135,21 @@ async def chat(payload: dict, request: Request):
     return StreamingResponse(gen(), media_type="text/event-stream", headers=headers)
 
 
+@router.get("/chat")
+def current_chat(request: Request):
+    """当前会话的完整对话（含岗位卡片），用于切页/刷新后恢复。"""
+    session_id, _, _ = resolve_session(request)
+    conn = db.connect()
+    try:
+        return {"session_id": session_id, "items": db.history(conn, session_id, limit=100)}
+    finally:
+        conn.close()
+
+
 @router.get("/chat/{session_id}")
 def chat_history(session_id: str):
     conn = db.connect()
     try:
-        return {"items": db.history(conn, session_id, limit=50)}
+        return {"items": db.history(conn, session_id, limit=100)}
     finally:
         conn.close()

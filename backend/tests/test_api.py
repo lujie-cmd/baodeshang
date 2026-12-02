@@ -92,6 +92,19 @@ def test_chat_stream_falls_back_without_key():
         assert "财务管理岗" in body
 
 
+def test_chat_history_survives_navigation():
+    with TestClient(app) as client:
+        seed()
+        client.post("/api/chat", json={"message": "给我推荐财务岗位"})
+        history = client.get("/api/chat").json()
+        assert len(history["items"]) >= 2
+        roles = [item["role"] for item in history["items"]]
+        assert "user" in roles and "assistant" in roles
+        assistant = [i for i in history["items"] if i["role"] == "assistant"][-1]
+        assert assistant["content"]
+        assert assistant["jobs"]
+
+
 def test_tracker_roundtrip():
     with TestClient(app) as client:
         seed()

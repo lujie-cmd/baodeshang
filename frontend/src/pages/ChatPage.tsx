@@ -67,6 +67,31 @@ export default function ChatPage() {
       .catch(() => {});
   }, []);
 
+  // 切页/刷新后恢复当前会话的对话与岗位卡片
+  useEffect(() => {
+    api<{
+      items: Array<{
+        role: string;
+        content: string;
+        citations?: ChatMessage["citations"];
+        jobs?: ChatMessage["jobs"];
+      }>;
+    }>("/chat")
+      .then((d) => {
+        if (d.items?.length) {
+          setMessages(
+            d.items.map((m) => ({
+              role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+              content: m.content,
+              citations: m.citations || [],
+              jobs: m.jobs || [],
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
