@@ -22,8 +22,12 @@ PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 YEAR_RE = re.compile(r"(20\d{2})\s*届")
 GRAD_RE = re.compile(r"预计\s*(20\d{2})\s*年.{0,4}毕业")
-CET4_RE = re.compile(r"(?:CET[- ]?4|四级|大学英语四级)[^\d]{0,12}(\d{3})")
-CET6_RE = re.compile(r"(?:CET[- ]?6|六级|大学英语六级)[^\d]{0,12}(\d{3})")
+CET4_RE = re.compile(
+    r"(?:CET[- ]?4|四级|大学英语四级)[^\d\n]{0,10}(?:成绩|分数|得分)?\s*[:：]?\s*(\d{3})(?!\d)"
+)
+CET6_RE = re.compile(
+    r"(?:CET[- ]?6|六级|大学英语六级)[^\d\n]{0,10}(?:成绩|分数|得分)?\s*[:：]?\s*(\d{3})(?!\d)"
+)
 NAME_RE = re.compile(r"姓\s*名\s*[:：]\s*([一-龥]{2,4})")
 SCHOOL_RE = re.compile(r"([一-龥]{2,20}(?:大学|学院|职业技术学院))")
 
@@ -48,6 +52,13 @@ LLM_PROMPT = """你是中文简历信息抽取器。只输出 JSON，不要任�
 4. gift 分数只取原文数字；没写分数填 null。
 5. graduation_year 是四位年份整数。
 """
+
+
+def _cet_score(match) -> int | None:
+    if not match:
+        return None
+    value = int(match.group(1))
+    return value if 300 <= value <= 710 else None
 
 
 def _first_major(text: str) -> str | None:
@@ -121,8 +132,8 @@ def extract_fields(text: str) -> dict:
         "education": education,
         "politics": politics,
         "language": {
-            "cet4": int(cet4.group(1)) if cet4 else None,
-            "cet6": int(cet6.group(1)) if cet6 else None,
+            "cet4": _cet_score(cet4),
+            "cet6": _cet_score(cet6),
         },
         "skills": skills,
         "certificates": [],
@@ -131,11 +142,21 @@ def extract_fields(text: str) -> dict:
 
 
 def _guess_grad_year(text: str) -> str | None:
-    # 教育经历里最后一段日期，如 "2020.09-2024.06"
-    matches = re.findall(r"(20\d{2})[./-]\d{1,2}\s*[-–—至]\s*(20\d{2})[./-]\d{1,2}", text)
-    if not matches:
-        return None
-    return max(end for _, end in matches)
+    """只在教育经历附近找起止日期，避免把工作经历的结束年份当成毕业年份。"""
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if not any(k in line for k in ("大学", "学院", "教育经历", "教育背景")):
+            continue
+        for offset in range(0, 5):
+            if index + offset >= len(lines):
+                break
+            match = re.search(
+                r"(20\d{2})[./-]\d{1,2}\s*[-–—至]\s*(20\d{2})[./-]\d{1,2}",
+                lines[index + offset],
+            )
+            if match:
+                return match.group(2)
+    return None
 
 
 def _merge(base: dict, extra: dict) -> dict:
