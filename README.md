@@ -26,6 +26,12 @@
 | 收藏与投递 | 状态台账（收藏/准备/已投/面试/结束），不代投 |
 | 可信评测 | 90 条用例（70 确定性 + 20 模型拒答），当前 90/90，失败案例公开 |
 
+## 文档
+
+- [需求文档（PRD，含思维导图）](docs/需求文档.md)
+- [项目文档合集（计划 + 可信 + 数据 + 工时）](docs/项目文档合集.md)
+- [文档索引](docs/README.md)
+
 ## 技术栈
 
 - 后端：Python 3.11 · FastAPI · SQLite(WAL) · httpx
@@ -86,7 +92,7 @@ frontend/         React SPA
 crawler/          采集器与解析器
 data/             jobs.jsonl / csv / manifest（运行库与上传件不入库）
 deploy/           Dockerfile / compose / nginx
-docs/             项目计划、可信说明、数据说明、工时记录
+docs/             需求文档（PRD）、项目文档合集、计划/可信/数据/工时
 ```
 
 ## 已知限制（如实披露）
