@@ -53,3 +53,6 @@ Thumbs.db
 
 # 与 coding agent 的原始记录（本地保留，提交时单独脱敏）
 agent-logs/
+
+# 简历回归报告（本地）
+简历回归*.md
