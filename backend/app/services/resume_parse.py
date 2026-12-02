@@ -137,8 +137,44 @@ def extract_fields(text: str) -> dict:
         },
         "skills": skills,
         "certificates": [],
+        "work_years": _work_years(text),
         "confidence": confidence,
     }
+
+
+def _work_years(text: str) -> float | None:
+    """估算工作年限：工作经历段落内最早开始到最晚结束的跨度。"""
+    lines = text.splitlines()
+    start_index = None
+    for index, line in enumerate(lines):
+        if any(k in line for k in ("工作经历", "工作经验", "职业经历")):
+            start_index = index
+            break
+    if start_index is None:
+        return None
+
+    ranges = []
+    for line in lines[start_index + 1 : start_index + 30]:
+        if any(k in line for k in ("项目经历", "教育经历", "教育背景", "技能", "证书")):
+            break
+        for match in re.finditer(
+            r"(20\d{2})[./-](\d{1,2})\s*[-–—至]\s*(20\d{2})[./-](\d{1,2})", line
+        ):
+            ranges.append(
+                (
+                    (int(match.group(1)), int(match.group(2))),
+                    (int(match.group(3)), int(match.group(4))),
+                )
+            )
+    if not ranges:
+        return None
+
+    start = min(r[0] for r in ranges)
+    end = max(r[1] for r in ranges)
+    months = (end[0] - start[0]) * 12 + (end[1] - start[1])
+    if months <= 0:
+        return None
+    return round(months / 12, 1)
 
 
 def _guess_grad_year(text: str) -> str | None:
@@ -233,6 +269,7 @@ def to_profile(extract: dict) -> dict:
         "politics": extract.get("politics"),
         "language": extract.get("language") or {},
         "skills": extract.get("skills") or [],
+        "work_years": extract.get("work_years"),
         "preferences": {"cities": [], "natures": ["央企", "地方国企"]},
         "source": "upload",
         "updated_at": date.today().isoformat(),

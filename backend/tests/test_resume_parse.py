@@ -36,6 +36,21 @@ def test_grad_year_from_same_line():
     assert fields["education"]["degree"] == "本科"
 
 
+def test_work_years_from_experience_block():
+    text = (
+        "教育经历\n"
+        "重庆邮电大学 数据科学与大数据技术\n"
+        "2020/09 - 2024/06\n"
+        "工作经历\n"
+        "重庆思静科技集团\n"
+        "2024/06 - 2026/11\n"
+        "项目经历\n"
+        "某项目 2026/01 - 2026/02\n"
+    )
+    fields = extract_fields(text)
+    assert fields["work_years"] == 2.4
+
+
 def test_major_and_politics():
     text = "重庆邮电大学 数据科学与大数据技术\n政治面貌：中共党员"
     fields = extract_fields(text)

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, 
 from .. import config, db
 from ..deps import current_user
 from ..parse.office import ParseError
-from ..services import resume_parse
+from ..services import eligibility, resume_parse
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
@@ -36,6 +36,7 @@ def get_profile(user=Depends(current_user)):
         return {
             "profile": profile,
             "diffs": [dict(d) for d in diffs],
+            "freshness": eligibility.freshness(profile),
         }
     finally:
         conn.close()

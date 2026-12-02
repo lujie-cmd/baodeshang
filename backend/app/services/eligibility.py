@@ -30,6 +30,63 @@ VERDICT_LABEL = {
 }
 
 
+def freshness(profile: dict, today: date | None = None) -> dict:
+    """判断应届身份：在读 / 应届 / 择业期 / 往届（超出两年择业期）。
+
+    以毕业年份为主、用户自填身份为辅；毕业超过两年按往届处理。
+    """
+    today = today or date.today()
+    edu = profile.get("education") or {}
+    status = (edu.get("status") or "").strip()
+    raw_year = edu.get("graduation_year")
+    try:
+        year = int(raw_year) if raw_year not in (None, "") else None
+    except (TypeError, ValueError):
+        year = None
+
+    def result(category: str, label: str, note: str, campus: bool | None) -> dict:
+        return {
+            "category": category,
+            "label": label,
+            "note": note,
+            "campus": campus,
+            "graduation_year": year,
+        }
+
+    if status == "在读":
+        return result("在读", "在读", "在校生，可报校招与实习", True)
+    if status == "择业期" and (year is None or year >= today.year - 1):
+        return result("择业期", "择业期内", "需确认未落实工作单位，以原公告为准", None)
+    if status == "应届" and (year is None or year >= today.year - 1):
+        return result("应届", "应届生", f"{year} 届，按应届生处理" if year else "按应届生处理", True)
+    if year is None:
+        if status == "已毕业":
+            return result(
+                "未知", "已毕业（缺毕业年份）",
+                "缺少毕业年份，无法判断是否仍在择业期，请补充", None,
+            )
+        return result("未知", "未填写毕业年份", "补充毕业年份后可判断应届身份", None)
+
+    if year > today.year:
+        return result("在读", "在读（未毕业）", f"{year} 届，尚未毕业", True)
+    if year == today.year:
+        if today.month < 7:
+            return result("在读", "在读（当年毕业）", f"{year} 届，毕业前按在读处理", True)
+        return result(
+            "应届", "应届生（当年毕业）", f"{year} 届，按应届生处理；以原公告为准", True
+        )
+    if year == today.year - 1:
+        return result(
+            "择业期", "择业期内（毕业一年）",
+            f"{year} 届，可能仍在两年择业期；需确认未落实工作单位并核对原公告", None,
+        )
+    return result(
+        "往届", "已不属于应届生",
+        f"{year} 届，已不属于应届生：毕业超过两年择业期；校招/实习岗位通常不能报名，建议看社招",
+        False,
+    )
+
+
 def _clean(value) -> str:
     return (value or "").strip().replace(" ", "").replace("　", "")
 
@@ -186,33 +243,48 @@ def evaluate(job: dict, profile: dict, today: date | None = None) -> dict:
                   note="岗位或画像缺少届别信息")
         )
 
-    # ---- 招聘类型 ----
+    # ---- 招聘类型（含应届身份判定）----
     ptype = job.get("position_type")
     status = edu.get("status")
     work_years = profile.get("work_years") or 0
+    fresh = freshness(profile, today)
+    campus_ok = fresh["campus"]  # True / False / None
+
     if not ptype:
         rules.append(_rule("R-TYP-5", "招聘类型", "unknown", field="position_type", value=None))
     elif ptype == "校招":
-        if status in ("在读", "应届", "择业期"):
+        if campus_ok is True:
             rules.append(
-                _rule("R-TYP-1", "招聘类型", "pass", requirement="校招", user=status,
+                _rule("R-TYP-1", "招聘类型", "pass", requirement="校招", user=fresh["label"],
                       field="position_type", value=ptype)
+            )
+        elif campus_ok is False:
+            rules.append(
+                _rule("R-TYP-4b", "招聘类型", "fail", requirement="校招", user=fresh["label"],
+                      field="position_type", value=ptype,
+                      note=fresh["note"])
             )
         else:
             rules.append(
-                _rule("R-TYP-2", "招聘类型", "unknown", requirement="校招", user=status or "未填写",
-                      field="position_type", value=ptype, note="是否具备应届/择业期身份需确认")
+                _rule("R-TYP-2", "招聘类型", "unknown", requirement="校招", user=fresh["label"],
+                      field="position_type", value=ptype, note=fresh["note"])
             )
     elif ptype == "实习":
-        if status == "在读":
+        if fresh["category"] == "在读":
             rules.append(
                 _rule("R-TYP-3", "招聘类型", "pass", requirement="实习", user="在读",
                       field="position_type", value=ptype)
             )
+        elif campus_ok is False:
+            rules.append(
+                _rule("R-TYP-4c", "招聘类型", "fail", requirement="实习", user=fresh["label"],
+                      field="position_type", value=ptype,
+                      note=fresh["note"] + "；实习岗位要求在校生")
+            )
         else:
             rules.append(
-                _rule("R-TYP-3", "招聘类型", "unknown", requirement="实习", user=status or "未填写",
-                      field="position_type", value=ptype, note="实习岗位通常要求在校生")
+                _rule("R-TYP-3", "招聘类型", "unknown", requirement="实习", user=fresh["label"],
+                      field="position_type", value=ptype, note="实习岗位通常要求在校生，需核对身份")
             )
     elif ptype == "社招":
         if work_years and float(work_years) > 0:
@@ -282,6 +354,7 @@ def evaluate(job: dict, profile: dict, today: date | None = None) -> dict:
         "blockers": [r["dimension"] for r in blockers],
         "unknowns": unknowns,
         "caveats": CAVEATS,
+        "freshness": fresh,
         "days_left": days_left,
         "source_url": job.get("detail_url"),
         "evidence_fetched_at": job.get("last_seen_at"),

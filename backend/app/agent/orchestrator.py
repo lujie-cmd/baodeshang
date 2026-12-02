@@ -251,6 +251,9 @@ def prepare(conn: sqlite3.Connection, message: str, profile: dict) -> dict:
             context["jobs"].append(item["job"])
             context["verdicts"][item["job"]["id"]] = item["eligibility"]
             context["scoring"][item["job"]["id"]] = item["scoring"]
+        fresh = result.get("freshness") or {}
+        if fresh.get("category") in ("往届", "择业期"):
+            context["note"] = fresh.get("note")
         if not context["jobs"]:
             context["note"] = "当前岗位库里没有与你画像匹配的岗位，可以放宽城市或届别再试。"
         elif "暂无可报岗位" in (result.get("note") or ""):

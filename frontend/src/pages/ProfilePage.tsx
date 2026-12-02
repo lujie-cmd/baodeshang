@@ -81,8 +81,17 @@ function toExtract(f: Form): ResumeExtract {
   };
 }
 
+type Freshness = {
+  category: string;
+  label: string;
+  note: string;
+  campus: boolean | null;
+  graduation_year?: number | null;
+};
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [fresh, setFresh] = useState<Freshness | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [uploadId, setUploadId] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -95,8 +104,9 @@ export default function ProfilePage() {
 
   async function load() {
     try {
-      const d = await api<{ profile: Profile }>("/profile");
+      const d = await api<{ profile: Profile; freshness?: Freshness }>("/profile");
       setProfile(d.profile);
+      setFresh(d.freshness || null);
       if (d.profile?.education) setForm(fromProfile(d.profile));
     } catch (err: any) {
       setError(err.message);
@@ -219,6 +229,18 @@ export default function ProfilePage() {
           <div className="sub">画像越完整，资格判定越准确。简历只用于本次会话，可随时删除。</div>
         </div>
       </div>
+
+      {fresh && fresh.category !== "未知" && (
+        <div
+          className={fresh.category === "往届" ? "error" : "notice"}
+          style={{ marginBottom: 12 }}
+        >
+          <strong>应届身份：{fresh.label}</strong>
+          <div className="small" style={{ marginTop: 2 }}>
+            {fresh.note}
+          </div>
+        </div>
+      )}
 
       {error && <div className="error" style={{ marginBottom: 12 }}>{error}</div>}
       {message && <div className="notice" style={{ marginBottom: 12 }}>{message}</div>}

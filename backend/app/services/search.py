@@ -93,9 +93,15 @@ def recommend(
     deadline_days: int | None = None,
     include_review: bool = True,
 ) -> dict:
-    """从岗位库中筛选候选，按资格 + 匹配分排序。"""
-    where = ["position_type IN ('校招','实习')"]
-    params: list = []
+    """从岗位库中筛选候选，按资格 + 匹配分排序。
+
+    往届生（超过两年择业期）自动切换到社招池，并给出明确提示。
+    """
+    fresh = eligibility.freshness(profile)
+    types = ("社招",) if fresh["category"] == "往届" else ("校招", "实习")
+    placeholders = ",".join("?" for _ in types)
+    where = [f"position_type IN ({placeholders})"]
+    params: list = list(types)
     where.append("(deadline_at IS NULL OR deadline_at >= ?)")
     params.append(_today_iso())
     if deadline_days is not None:
@@ -128,7 +134,12 @@ def recommend(
         )
     )
     top = candidates[:limit]
-    note = "只展示硬性条件不冲突的岗位；待确认项需核对原公告"
+    if fresh["category"] == "往届":
+        note = f"{fresh['note']}；以下为社招岗位，待确认项需核对原公告"
+    elif fresh["category"] == "择业期":
+        note = f"{fresh['note']}；已按校招/实习筛选，待确认项需核对原公告"
+    else:
+        note = "只展示硬性条件不冲突的岗位；待确认项需核对原公告"
     prefs = [p for p in ((profile.get("preferences") or {}).get("cities") or []) if p]
     if prefs and top and not any(
         p in (c["job"].get("city") or "") or p in (c["job"].get("province") or "")
@@ -140,6 +151,7 @@ def recommend(
         "items": top,
         "total_candidates": len(candidates),
         "note": note,
+        "freshness": fresh,
     }
 
 

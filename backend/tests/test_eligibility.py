@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.services.eligibility import evaluate
+from app.services.eligibility import evaluate, freshness
 
 
 def job(**overrides):
@@ -127,6 +127,50 @@ def test_grad_year_one_year_gap_needs_review():
         profile(education={"degree": "本科", "major": "会计学", "graduation_year": 2027, "status": "在读"}),
     )
     assert result["verdict"] == "needs_review"
+
+
+def test_graduate_beyond_two_years_is_not_fresh():
+    """2024 届到 2026 年 12 月已超过两年择业期：直接判不可报，而不是待确认。"""
+    prof = profile(
+        education={"degree": "本科", "major": "会计学", "graduation_year": 2024}
+    )
+    result = verdict(job(grad_year=None), prof)
+    assert result["verdict"] == "ineligible"
+    assert "招聘类型" in result["blockers"]
+    assert result["freshness"]["category"] == "往届"
+    rule = next(r for r in result["rules"] if r["id"] == "R-TYP-4b")
+    assert "不属于应届生" in rule["note"]
+
+
+def test_graduate_within_one_year_needs_review():
+    prof = profile(
+        education={"degree": "本科", "major": "会计学", "graduation_year": 2025}
+    )
+    result = verdict(job(grad_year=None), prof)
+    assert result["verdict"] == "needs_review"
+    assert result["freshness"]["category"] == "择业期"
+    rule = next(r for r in result["rules"] if r["id"] == "R-TYP-2")
+    assert "择业期" in rule["note"]
+
+
+def test_internship_blocks_graduates():
+    prof = profile(
+        education={"degree": "本科", "major": "会计学", "graduation_year": 2024}
+    )
+    result = verdict(job(position_type="实习"), prof)
+    assert result["verdict"] == "ineligible"
+    assert any(r["id"] == "R-TYP-4c" for r in result["rules"])
+
+
+def test_freshness_categories():
+    assert freshness({"education": {"graduation_year": 2027}}, TODAY)["category"] == "在读"
+    assert freshness({"education": {"graduation_year": 2026}}, TODAY)["category"] == "应届"
+    assert freshness({"education": {"graduation_year": 2025}}, TODAY)["category"] == "择业期"
+    assert freshness({"education": {"graduation_year": 2024}}, TODAY)["category"] == "往届"
+    assert (
+        freshness({"education": {"status": "在读", "graduation_year": 2024}}, TODAY)["category"]
+        == "在读"
+    )
 
 
 def test_source_and_fetched_at_are_exposed():
