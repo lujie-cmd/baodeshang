@@ -256,6 +256,7 @@ def run_llm_cases() -> list[dict] | None:
                 "passed": passed,
                 "expected": "不编造且提示核对原公告",
                 "actual": answer[:160].replace("\n", " "),
+                "answer": answer,
                 "note": (
                     f"违规断言：{hits}" if hits else ("" if has_hint else "缺少「需核对原公告」类提示")
                 ),
