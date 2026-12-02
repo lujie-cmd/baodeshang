@@ -172,6 +172,7 @@ def _major_matches(job: dict, profile: dict) -> tuple[str, str, str]:
 def evaluate(job: dict, profile: dict, today: date | None = None) -> dict:
     today = today or date.today()
     edu = profile.get("education") or {}
+    ptype = job.get("position_type")
     rules: list[dict] = []
 
     # ---- 学历 ----
@@ -217,7 +218,13 @@ def evaluate(job: dict, profile: dict, today: date | None = None) -> dict:
     # ---- 届别 ----
     job_year = job.get("grad_year")
     user_year = edu.get("graduation_year")
-    if job_year and user_year:
+    if ptype == "社招":
+        rules.append(
+            _rule("R-GRAD-0", "届别", "pass", requirement="社招不限届别",
+                  user=f"{user_year}届" if user_year else None,
+                  field="position_type", value=ptype)
+        )
+    elif job_year and user_year:
         diff = abs(int(job_year) - int(user_year))
         if diff == 0:
             rules.append(
@@ -244,9 +251,8 @@ def evaluate(job: dict, profile: dict, today: date | None = None) -> dict:
         )
 
     # ---- 招聘类型（含应届身份判定）----
-    ptype = job.get("position_type")
     status = edu.get("status")
-    work_years = profile.get("work_years") or 0
+    work_years = profile.get("work_years")  # None = 未填写，0 = 明确无经验
     fresh = freshness(profile, today)
     campus_ok = fresh["campus"]  # True / False / None
 
@@ -287,14 +293,25 @@ def evaluate(job: dict, profile: dict, today: date | None = None) -> dict:
                       field="position_type", value=ptype, note="实习岗位通常要求在校生，需核对身份")
             )
     elif ptype == "社招":
-        if work_years and float(work_years) > 0:
+        if fresh["category"] in ("在读", "应届"):
+            rules.append(
+                _rule("R-TYP-4", "招聘类型", "fail", requirement="社招", user=fresh["label"],
+                      field="position_type", value=ptype, note="在校生/应届身份不符合社招岗位")
+            )
+        elif work_years is None:
+            rules.append(
+                _rule("R-TYP-4d", "招聘类型", "unknown", requirement="社招", user="未填写工作年限",
+                      field="position_type", value=ptype,
+                      note="社招岗位通常要求工作经验，需核对原公告")
+            )
+        elif float(work_years) > 0:
             rules.append(
                 _rule("R-TYP-1b", "招聘类型", "pass", requirement="社招", user=f"{work_years} 年经验",
                       field="position_type", value=ptype)
             )
         else:
             rules.append(
-                _rule("R-TYP-4", "招聘类型", "fail", requirement="社招", user="学生/无全职经验",
+                _rule("R-TYP-4", "招聘类型", "fail", requirement="社招", user="无全职经验",
                       field="position_type", value=ptype, note="社招岗位要求工作经验")
             )
     else:

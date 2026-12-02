@@ -153,6 +153,24 @@ def test_graduate_within_one_year_needs_review():
     assert "择业期" in rule["note"]
 
 
+def test_social_job_for_graduate_with_experience():
+    prof = profile(
+        education={"degree": "本科", "major": "会计学", "graduation_year": 2024}
+    )
+    prof["work_years"] = 2.4
+    result = verdict(job(position_type="社招", grad_year=None), prof)
+    assert result["verdict"] == "eligible"
+
+
+def test_social_job_for_graduate_without_work_years_is_unknown():
+    prof = profile(
+        education={"degree": "本科", "major": "会计学", "graduation_year": 2024}
+    )
+    result = verdict(job(position_type="社招", grad_year=None), prof)
+    assert result["verdict"] == "needs_review"
+    assert any(r["id"] == "R-TYP-4d" for r in result["rules"])
+
+
 def test_internship_blocks_graduates():
     prof = profile(
         education={"degree": "本科", "major": "会计学", "graduation_year": 2024}

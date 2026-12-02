@@ -92,7 +92,11 @@ async def chat(payload: dict, request: Request):
             )
 
             answer = ""
-            if llm.available():
+            # 没有岗位事实时不交给模型，避免它从历史对话里翻出旧岗位编造推荐
+            use_llm = llm.available() and not (
+                context["intent"] in ("recommend", "deadline") and not context["jobs"]
+            )
+            if use_llm:
                 try:
                     messages = orchestrator.messages_for(context, profile, history)
                     async for delta in llm.stream(messages):

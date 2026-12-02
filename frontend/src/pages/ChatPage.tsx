@@ -117,11 +117,14 @@ export default function ChatPage() {
   }
 
   const edu = profile?.education;
-  const profileLine = edu?.degree
-    ? [edu.degree, edu.major, edu.graduation_year ? `${edu.graduation_year} 届` : "", edu.status]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
+  const profileLine = [
+    edu?.degree,
+    edu?.major,
+    edu?.graduation_year ? `${edu.graduation_year} 届` : "",
+    edu?.status,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const starters = fresh?.category === "往届" ? SENIOR_STARTERS : STARTERS;
 
   return (
